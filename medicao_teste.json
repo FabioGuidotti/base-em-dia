@@ -1,0 +1,81 @@
+[
+ {
+  "area": "B1",
+  "vegetacao_ha": 36510.88,
+  "alertas": 14,
+  "alertas_ha": 462.2,
+  "encontrados_propor": 13,
+  "encontrados_qualquer": 13,
+  "controle": 6,
+  "controle_propor": 0,
+  "controle_qualquer": 0,
+  "manchas": {
+   "propor": 10,
+   "conferir": 12,
+   "queimada": 0
+  },
+  "manchas_ha": {
+   "propor": 494.8,
+   "conferir": 21.0,
+   "queimada": 0
+  },
+  "propor_fora": [
+   "B1-0003",
+   "B1-0005",
+   "B1-0008",
+   "B1-0013",
+   "B1-0016",
+   "B1-0017",
+   "B1-0018"
+  ],
+  "propor_fora_ha": 13.9
+ },
+ {
+  "area": "B2",
+  "vegetacao_ha": 20662.04,
+  "alertas": 16,
+  "alertas_ha": 173.52,
+  "encontrados_propor": 13,
+  "encontrados_qualquer": 13,
+  "controle": 1,
+  "controle_propor": 0,
+  "controle_qualquer": 0,
+  "manchas": {
+   "propor": 7,
+   "conferir": 2,
+   "queimada": 0
+  },
+  "manchas_ha": {
+   "propor": 95.5,
+   "conferir": 3.9,
+   "queimada": 0
+  },
+  "propor_fora": [],
+  "propor_fora_ha": 0
+ },
+ {
+  "area": "B3",
+  "vegetacao_ha": 24722.96,
+  "alertas": 4,
+  "alertas_ha": 26.44,
+  "encontrados_propor": 4,
+  "encontrados_qualquer": 4,
+  "controle": 2,
+  "controle_propor": 0,
+  "controle_qualquer": 0,
+  "manchas": {
+   "propor": 6,
+   "conferir": 120,
+   "queimada": 0
+  },
+  "manchas_ha": {
+   "propor": 50.5,
+   "conferir": 789.0,
+   "queimada": 0
+  },
+  "propor_fora": [
+   "B3-0034"
+  ],
+  "propor_fora_ha": 1.2
+ }
+]

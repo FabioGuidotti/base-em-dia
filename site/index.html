@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base em Dia</title>
+<style>
+:root{--tinta:#17212b;--papel:#fff;--fundo:#eef1f0;--linha:#cfd7d4;--verde:#0b5d3b;--propor:#c2410c;--conferir:#1d4ed8;--fogo:#6b21a8;--calmo:#52606b}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--tinta);background:var(--fundo)}
+header{display:flex;gap:20px;align-items:center;background:var(--verde);color:#fff;padding:10px 20px;flex-wrap:wrap}
+header h1{font-size:21px;margin:0}header p{margin:0;flex:1;min-width:240px}
+button,select,input{font:inherit;color:var(--tinta)}button{cursor:pointer;border:1px solid var(--linha);background:#fff;border-radius:5px;padding:7px 12px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,#mapa:focus-visible{outline:3px solid #f5b301;outline-offset:2px}
+select{padding:6px;border-radius:5px;border:1px solid var(--linha);background:#fff;color:var(--tinta)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100vh - 56px);min-height:560px}
+#mapa{position:relative;overflow:hidden;background:#111;touch-action:none;cursor:grab}
+#mundo{position:absolute;left:0;top:0;transform-origin:0 0}#mundo img,#mundo svg{position:absolute;left:0;top:0;width:1200px;height:1200px;user-select:none;-webkit-user-drag:none}
+#corte{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;cursor:ew-resize}#corte span{position:absolute;top:50%;left:-16px;width:36px;height:36px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:700}
+.data{position:absolute;top:12px;background:#000c;color:#fff;padding:5px 11px;border-radius:4px;font-weight:600;pointer-events:none}
+#camadas{position:absolute;left:12px;bottom:12px;background:#fff;padding:8px 12px;border-radius:5px;display:grid;gap:3px;font-size:15px}
+#zoom{position:absolute;right:12px;bottom:12px;display:grid;gap:5px}#zoom button{width:40px;height:40px;padding:0;font-size:20px}
+aside{background:var(--papel);display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--linha)}
+#vias{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--linha)}#vias button{border:0;border-radius:0;border-bottom:4px solid transparent;padding:10px 4px}#vias b{display:block;font-size:23px;line-height:1.1}
+#vias button[aria-pressed=true]{border-color:var(--c);background:#f5f7f6}#vias b{color:var(--c)}
+#ficha{padding:14px 18px;border-bottom:1px solid var(--linha)}#ficha h2{font-size:20px;margin:0 0 3px}#ficha p{margin:5px 0}
+#ficha dl{display:grid;grid-template-columns:auto auto;gap:3px 14px;margin:9px 0}#ficha dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.acoes{display:flex;gap:8px;margin-top:11px}.acoes button{flex:1}.acoes .sim{background:var(--verde);color:#fff;border-color:var(--verde)}.acoes [aria-pressed=true]{outline:3px solid #f5b301}
+#lista{overflow:auto;flex:1;margin:0;padding:0;list-style:none;min-height:90px}#lista button{display:flex;width:100%;gap:10px;border:0;border-bottom:1px solid #e7ebe9;border-radius:0;text-align:left;padding:8px 18px}#lista button[aria-current=true]{background:#e4eee9}#lista span:nth-child(2){flex:1;color:var(--calmo)}
+#fim{padding:12px 18px;border-top:1px solid var(--linha)}#fim input{width:100%;padding:7px;border:1px solid #8a969d;border-radius:5px;margin:3px 0 8px}#fim button{width:100%}
+#prova{background:#fff;padding:34px 20px;border-top:1px solid var(--linha)}#prova>div{max-width:980px;margin:auto}#prova h2{font-size:26px;margin:0 0 6px}#prova h3{margin:26px 0 4px}
+table{border-collapse:collapse;width:100%;margin:14px 0}th,td{padding:8px 10px;border-bottom:1px solid var(--linha);text-align:right}th:first-child,td:first-child{text-align:left}.rolar{overflow-x:auto}
+@media(max-width:860px){main{grid-template-columns:1fr;height:auto}#mapa{height:60vh}#lista{max-height:260px}}
+</style>
+</head>
+<body>
+<header><h1>Base em Dia</h1><p>Onde o mapa oficial de vegetação já não bate com a imagem</p>
+<label>Área <select id="area"></select></label><button id="irprova">Quanto acerta</button></header>
+<main>
+<div id="mapa" tabindex="0" aria-label="Mapa com imagem de antes e depois. Use as setas esquerda e direita para mover a divisão.">
+ <div id="mundo"><img id="iantes" alt=""><img id="idepois" alt=""><img id="imapa" alt="" hidden><svg id="sobre" viewBox="0 0 1200 1200" aria-hidden="true"><g id="gi"></g><g id="gm"></g></svg></div>
+ <div id="corte"><span aria-hidden="true">↔</span></div><div class="data" id="da" style="left:12px"></div><div class="data" id="dd" style="right:12px"></div>
+ <div id="camadas"><label><input type="checkbox" id="cm"> Vegetação no mapa oficial</label><label><input type="checkbox" id="ci"> Alertas do INPE</label><label><input type="checkbox" id="cc" checked> Mudanças achadas</label></div>
+ <div id="zoom"><button aria-label="Aproximar" data-z="1.5">+</button><button aria-label="Afastar" data-z=".667">−</button><button aria-label="Ver a área inteira" data-z="0">⤢</button></div>
+</div>
+<aside><div id="vias"></div><section id="ficha" aria-live="polite"></section><ul id="lista"></ul>
+<div id="fim"><label for="quem">Quem está revisando</label><input id="quem" autocomplete="off"><button id="baixar">Baixar decisões</button><p id="aviso" role="status" style="margin:6px 0 0"></p></div></aside>
+</main>
+<section id="prova"><div>
+<h2>Quanto acerta</h2><p>As regras foram ajustadas em duas áreas e congeladas. Depois, foram medidas uma vez em três áreas que não participaram do ajuste. A conferência usa alertas do INPE, que o programa não lê ao procurar mudanças.</p>
+<div class="rolar"><table id="tab"></table></div>
+<p><b>Controle:</b> locais que o INPE só alertou a partir de 15/10/2026, depois das imagens. Ali nada deveria aparecer, e nada apareceu.</p>
+<p><b>Comparação:</b> nas três áreas de teste, a regra comum, que só olha a queda do verde, achou os mesmos 30 alertas, mas propôs 159 mudanças. Esta propôs 23 e deixou 134 para conferência.</p>
+<h3>Limites</h3><p>As áreas somam cinco quadrados de 24 km no noroeste e no norte de Minas Gerais e foram escolhidas por terem alertas. Os números não valem para o estado inteiro. Lavoura que o mapa oficial chama de vegetação também aparece como mudança. O programa não diz se houve irregularidade e não muda o mapa sem uma pessoa aceitar.</p>
+<h3>Fontes</h3><p>Mapa de vegetação 2025: IEF-MG, IDE-Sisema (CC BY 4.0). Alertas: DETER Cerrado, INPE, TerraBrasilis (CC BY-SA 4.0). Imagens: contém dados Copernicus Sentinel modificados, 2025 e 2026. Dados baixados em 01/01/2027.</p>
+</div></section>
+<script src="dados.js"></script>
+<script>
+const $=i=>document.getElementById(i),V={propor:['Propor','var(--propor)','#ff6a1f','Perda de vegetação confirmada nas imagens.'],conferir:['Conferir','var(--conferir)','#5aa0ff','Algo mudou, mas a imagem não basta. Pode ser seca ou lavoura.'],queimada:['Queimada','var(--fogo)','#d08bff','Parece fogo. A vegetação pode rebrotar, então o mapa não muda.']};
+const br=(x,d=1)=>x.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}),dt=s=>s.split('-').reverse().join('/');
+let A,via,sel,c={x:0,y:0,z:1},corte=.5,dec={};
+const chave=()=>'baseemdia-'+A.id,arr=()=>A.manchas.filter(m=>m.via===via);
+function caminho(an){return an.map(a=>'M'+a.map(p=>p.join(' ')).join('L')+'Z').join('')}
+function pinta(){const w=$('mapa').clientWidth;$('mundo').style.transform=`translate(${c.x}px,${c.y}px) scale(${c.z})`;
+ $('corte').style.left=corte*100+'%';const k=(corte*w-c.x)/c.z;$('idepois').style.clipPath=`inset(0 0 0 ${Math.max(0,Math.min(1200,k))}px)`;
+ $('sobre').querySelectorAll('path').forEach(p=>p.setAttribute('stroke-width',(p.dataset.id===sel?3.5:2)/c.z))}
+function tudo(){const m=$('mapa');c.z=Math.max(m.clientWidth,m.clientHeight)/1200;c.x=(m.clientWidth-1200*c.z)/2;c.y=(m.clientHeight-1200*c.z)/2;pinta()}
+function foca(m){const p=m.an.flat(),xs=p.map(q=>q[0]),ys=p.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),W=$('mapa').clientWidth,H=$('mapa').clientHeight;
+ c.z=Math.min(W/(x1-x0+70),H/(y1-y0+70),9);c.x=W/2-c.z*(x0+x1)/2;c.y=H/2-c.z*(y0+y1)/2;corte=.5;pinta()}
+function escolhe(id,foco=true){sel=id;const m=A.manchas.find(m=>m.id===id);if(!m){$('ficha').innerHTML='<h2>Nada nesta lista</h2>';return lista()}
+ if(m.via!==via){via=m.via;vias()}const d=dec[id]||'';
+ $('ficha').innerHTML=`<h2>${br(m.ha)} hectares</h2><p>${V[m.via][3]}</p><dl><dt>Índice de verde antes</dt><dd>${br(m.ndvi_antes,2)}</dd><dt>Índice de verde depois</dt><dd>${br(m.ndvi_depois,2)}</dd><dt>Alerta do INPE no local</dt><dd>${m.inpe.length?dt(m.inpe[0]):'nenhum'}</dd><dt>Código</dt><dd>${m.id}</dd></dl><div class="acoes"><button class="sim" data-d="aceita" aria-pressed="${d==='aceita'}">Atualizar o mapa</button><button data-d="recusada" aria-pressed="${d==='recusada'}">Manter como está</button></div>`;
+ $('ficha').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>decide(b.dataset.d));lista();if(foco)foca(m);else pinta()}
+function decide(d){dec[sel]=d;try{localStorage.setItem(chave(),JSON.stringify(dec))}catch(e){}const l=arr(),i=l.findIndex(m=>m.id===sel),p=l.slice(i+1).find(m=>!dec[m.id]);desenha();escolhe(p?p.id:sel,!!p)}
+function lista(){$('lista').replaceChildren(...arr().map(m=>{const li=document.createElement('li'),b=document.createElement('button');b.innerHTML=`<b>${br(m.ha)} ha</b><span>${m.id}${m.inpe.length?', com alerta do INPE':''}</span><span>${{aceita:'Atualizar',recusada:'Manter'}[dec[m.id]]||''}</span>`;b.setAttribute('aria-current',m.id===sel);b.onclick=()=>escolhe(m.id);li.append(b);return li}));
+ $('lista').querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest'});const n=Object.values(dec),h=A.manchas.filter(m=>dec[m.id]==='aceita').reduce((s,m)=>s+m.ha,0);$('aviso').textContent=n.length?`${n.length} de ${A.manchas.length} revisadas. ${br(h)} ha saem do mapa.`:''}
+function vias(){$('vias').replaceChildren(...Object.entries(V).map(([k,v])=>{const b=document.createElement('button');b.style.setProperty('--c',v[1]);b.innerHTML=`<b>${A.manchas.filter(m=>m.via===k).length}</b>${v[0]}`;b.setAttribute('aria-pressed',k===via);b.onclick=()=>{via=k;vias();escolhe(arr()[0]?.id)};return b}))}
+function desenha(){const S='http://www.w3.org/2000/svg',f=(g,an,cor,id,tr)=>{const p=document.createElementNS(S,'path');p.setAttribute('d',caminho(an));p.setAttribute('fill',id&&dec[id]==='aceita'?cor+'88':'transparent');p.setAttribute('fill-rule','evenodd');p.setAttribute('stroke',cor);if(tr)p.setAttribute('stroke-dasharray','3 2');if(id){p.dataset.id=id;p.style.cursor='pointer'}g.append(p)};
+ $('gi').replaceChildren();$('gm').replaceChildren();A.alertas.forEach(a=>f($('gi'),a.an,'#ffe600',0,1));A.manchas.forEach(m=>f($('gm'),m.an,V[m.via][2],m.id))}
+function abre(id){A=DADOS.find(a=>a.id===id);dec={};try{dec=JSON.parse(localStorage.getItem(chave()))||{}}catch(e){}$('iantes').src=`img/${id}_antes.jpg`;$('idepois').src=`img/${id}_depois.jpg`;$('imapa').src=`img/${id}_mapa.png`;$('da').textContent='Antes: '+dt(A.antes);$('dd').textContent='Depois: '+dt(A.depois);via='propor';sel=null;vias();desenha();escolhe(arr()[0]?.id,false);tudo()}
+DADOS.forEach(a=>$('area').add(new Option(`${a.id} (${a.uso})`,a.id)));$('area').onchange=e=>abre(e.target.value);
+$('cm').onchange=e=>$('imapa').hidden=!e.target.checked;$('ci').onchange=e=>$('gi').style.display=e.target.checked?'':'none';$('cc').onchange=e=>$('gm').style.display=e.target.checked?'':'none';$('gi').style.display='none';
+$('irprova').onclick=()=>$('prova').scrollIntoView({behavior:'smooth'});
+const Z=(f,x,y)=>{const z=Math.max(.3,Math.min(14,c.z*f));c.x=x-(x-c.x)*z/c.z;c.y=y-(y-c.y)*z/c.z;c.z=z;pinta()};
+document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>+b.dataset.z?Z(+b.dataset.z,$('mapa').clientWidth/2,$('mapa').clientHeight/2):tudo());
+$('mapa').addEventListener('wheel',e=>{e.preventDefault();const r=$('mapa').getBoundingClientRect();Z(e.deltaY<0?1.2:.83,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+let arr0=null;$('mapa').onpointerdown=e=>{if(e.target.closest('#camadas,#zoom'))return;arr0={x:e.clientX,y:e.clientY,cx:c.x,cy:c.y,c:!!e.target.closest('#corte'),alvo:e.target.dataset?.id,mov:0};$('mapa').setPointerCapture(e.pointerId)};
+$('mapa').onpointermove=e=>{if(!arr0)return;const dx=e.clientX-arr0.x,dy=e.clientY-arr0.y;arr0.mov=Math.max(arr0.mov,Math.abs(dx)+Math.abs(dy));if(arr0.c){const r=$('mapa').getBoundingClientRect();corte=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))}else{c.x=arr0.cx+dx;c.y=arr0.cy+dy}pinta()};
+$('mapa').onpointerup=()=>{if(arr0&&arr0.mov<5&&arr0.alvo)escolhe(arr0.alvo);arr0=null};
+$('mapa').onkeydown=e=>{const p={ArrowLeft:-.04,ArrowRight:.04}[e.key];if(p){corte=Math.max(0,Math.min(1,corte+p));pinta();e.preventDefault()}};
+$('baixar').onclick=()=>{const q=$('quem').value.trim(),ids=Object.keys(dec);if(!q){$('aviso').textContent='Informe quem está revisando.';$('quem').focus();return}if(!ids.length){$('aviso').textContent='Nenhuma decisão ainda.';return}
+ const b=new Blob([JSON.stringify({area:A.id,gerado_em:new Date().toISOString(),decisoes:ids.map(id=>({id,decisao:dec[id],responsavel:q}))},null,1)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`decisoes_${A.id}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2e3);$('aviso').textContent='Arquivo baixado. O programa aplicar.py gera o mapa novo.'};
+$('tab').innerHTML='<tr><th>Área</th><th>Vegetação no mapa (ha)</th><th>Alertas do INPE</th><th>Encontrados</th><th>Controle marcado</th><th>A propor</th><th>A conferir</th></tr>'+DADOS.map(a=>{const m=a.medida;return`<tr><td>${a.id}, ${a.uso}</td><td>${br(m.vegetacao_ha,0)}</td><td>${m.alertas}</td><td>${m.encontrados_propor}</td><td>${m.controle_propor} de ${m.controle}</td><td>${m.manchas.propor}</td><td>${m.manchas.conferir}</td></tr>`}).join('')+(t=>`<tr><th>Só teste</th><th></th><th>${t('alertas')}</th><th>${t('encontrados_propor')}</th><th>${t('controle_propor')} de ${t('controle')}</th><th></th><th></th></tr>`)(k=>DADOS.filter(a=>a.uso==='teste').reduce((s,a)=>s+a.medida[k],0));
+addEventListener('resize',()=>A&&pinta());abre(DADOS[0].id);
+</script>
+</body></html>

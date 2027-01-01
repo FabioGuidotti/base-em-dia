@@ -1,0 +1,52 @@
+{
+ "_nota": "Areas fixadas em 01/01/2027, antes de qualquer resultado. 'ajuste' serve para escolher regras; 'teste' so para medir. Quadrados de 24 km. B3 foi sorteada (semente 2027) entre celulas de 0,1 grau de MG com 3 ou mais alertas DETER no periodo, a mais de 60 km das demais.",
+ "epocas": {
+  "antes": [
+   "2025-07-25",
+   "2025-08-31"
+  ],
+  "depois": [
+   "2026-07-25",
+   "2026-08-31"
+  ]
+ },
+ "lado_km": 24,
+ "pixel_m": 20,
+ "areas": {
+  "A1": {
+   "uso": "ajuste",
+   "centro": [
+    -45.75,
+    -16.95
+   ]
+  },
+  "A2": {
+   "uso": "ajuste",
+   "centro": [
+    -46.25,
+    -17.25
+   ]
+  },
+  "B1": {
+   "uso": "teste",
+   "centro": [
+    -45.25,
+    -15.15
+   ]
+  },
+  "B2": {
+   "uso": "teste",
+   "centro": [
+    -43.85,
+    -17.4
+   ]
+  },
+  "B3": {
+   "uso": "teste",
+   "centro": [
+    -46.75,
+    -16.15
+   ]
+  }
+ }
+}

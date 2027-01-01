@@ -1,0 +1,5 @@
+{
+ "_nota": "Congelada em 01/01/2027 apos ajuste so nas areas A1 e A2. Nao alterar com base em B1, B2 ou B3.",
+ "ndvi_antes_min": 0.35, "queda_ndvi": 0.10, "queda_nbr": 0.08, "min_ha": 1.0,
+ "fogo_dswir": 0.0, "fogo_nir": 0.17, "forte_ndvi": 0.14, "forte_solo": 0.07, "ndvi_depois_max": 0.40
+}
